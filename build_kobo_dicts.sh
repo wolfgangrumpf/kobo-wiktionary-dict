@@ -5,9 +5,10 @@
 #   Output: dicthtml-en.zip     English only   (Kobo: "English (Custom)")
 #           dicthtml-en-en.zip  all languages  (Kobo: a second English entry)
 #   Set EN_ONLY=1 to skip the all-languages dictionary.
-#   Set EXCLUDE_LANGS="CJK" to drop every headword written in Chinese, Japanese
-#   or Korean characters (they make ~220k of its ~260k internal files, which
-#   slows lookups); language names can be listed too: EXCLUDE_LANGS="CJK,Latin".
+#   By default, headwords written in Chinese, Japanese or Korean characters are
+#   left out of it (they make ~220k of its ~260k internal files, which slows
+#   lookups). EXCLUDE_LANGS="" keeps everything; language names can be added
+#   too: EXCLUDE_LANGS="CJK,Latin".
 #
 # Usage:
 #   bash build_kobo_dicts.sh
@@ -82,7 +83,7 @@ fetch() {  # fetch URL DEST  (resumable, progress bar, skips if already complete
 }
 
 echo "Kobo Wiktionary build — log: $LOG"
-echo "kit=$KIT_DIR work=$WORK workers=$WORKERS keep_form_of=${KEEP_FORM_OF:-0}"
+echo "kit=$KIT_DIR work=$WORK workers=$WORKERS keep_form_of=${KEEP_FORM_OF:-0} exclude_langs='${EXCLUDE_LANGS-CJK}'"
 
 # ----------------------------------------------------------------------------
 stage "1 preflight"
@@ -127,7 +128,7 @@ echo "  wiktionary dump: $((WSZ/1024/1024)) MB"
 # ----------------------------------------------------------------------------
 stage "4 convert"
 FORMOF=(); [[ "${KEEP_FORM_OF:-0}" == 1 ]] && FORMOF=(--keep-form-of)
-ALL=(); [[ "${EN_ONLY:-0}" != 1 ]] && ALL=(--output-all "$WORK/df/wiktionary-all.df" --exclude-langs "${EXCLUDE_LANGS:-}")
+ALL=(); [[ "${EN_ONLY:-0}" != 1 ]] && ALL=(--output-all "$WORK/df/wiktionary-all.df" --exclude-langs "${EXCLUDE_LANGS-CJK}")
 python3 "$TOOLS" wiktionary --input "$WORK/src/raw-wiktextract-data.jsonl.gz" \
         --output "$WORK/df/wiktionary.df" "${ALL[@]}" --workers "$WORKERS" "${FORMOF[@]}"
 python3 "$TOOLS" check --input "$WORK/df/wiktionary.df" \

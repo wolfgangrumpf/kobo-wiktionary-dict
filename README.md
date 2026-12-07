@@ -9,7 +9,7 @@ You get two dictionaries:
 | File | What's in it | Entries | Size |
 |---|---|---|---|
 | `dicthtml-en.zip` | English | ~810,000 | ~90 MB |
-| `dicthtml-en-en.zip` | Every language Wiktionary covers (5,000+), each entry labelled, e.g. "French · noun" | ~4.0 million without CJK scripts (~4.4 million with) | ~430 MB (~530 MB) |
+| `dicthtml-en-en.zip` | Every language Wiktionary covers (5,000+), each entry labelled, e.g. "French · noun"; CJK-script words left out by default | ~4.0 million (~4.4 million with CJK) | ~430 MB (~530 MB) |
 
 Each entry has the part of speech, pronunciation (IPA), numbered senses with up to two examples, and a short etymology. Inflected forms point back to their base word, so tapping "ran" finds "run" and "était" finds "être".
 
@@ -35,12 +35,12 @@ flowchart LR
 
 ```bash
 git clone https://github.com/wolfgangrumpf/kobo-wiktionary-dict.git
-EXCLUDE_LANGS=CJK bash kobo-wiktionary-dict/build_kobo_dicts.sh
+bash kobo-wiktionary-dict/build_kobo_dicts.sh
 # plug in the Kobo and tap Connect, then:
 bash kobo-wiktionary-dict/install_to_kobo.sh --make-default
 ```
 
-`EXCLUDE_LANGS=CJK` leaves out words written in Chinese, Japanese or Korean characters, which makes lookups in the all-languages dictionary faster (see [Lookup speed](#lookup-speed)). Drop it if you read those languages.
+By default the all-languages dictionary leaves out words written in Chinese, Japanese or Korean characters, because they make lookups slower (see [Lookup speed](#lookup-speed)). If you read those languages, build with `EXCLUDE_LANGS="" bash kobo-wiktionary-dict/build_kobo_dicts.sh`.
 
 Eject the Kobo, restart it, and look up a word.
 
@@ -64,14 +64,14 @@ Build once, then plug in each Kobo in turn and run the installer. Backups are ke
 
 ## Lookup speed
 
-On a Kobo Libra Colour, the English dictionary answers about as fast as Kobo's own. The all-languages dictionary is slower: up to about 4 seconds with everything in, and somewhat faster with `EXCLUDE_LANGS=CJK`. The Kobo shows no spinner while it works, so give it a moment before assuming it froze.
+On a Kobo Libra Colour, the English dictionary answers about as fast as Kobo's own. The all-languages dictionary is slower: up to about 4 seconds with everything in, and somewhat faster without CJK scripts (the default). The Kobo shows no spinner while it works, so give it a moment before assuming it froze.
 
 Why: Kobo dictionaries are split into files named after each word's first two characters. Alphabets make a few hundred combinations each, but Chinese, Japanese and Korean make one for nearly every word.
 
 | All-languages build | Internal files | Size |
 |---|---|---|
-| Everything | ~258,000 | ~526 MB |
-| `EXCLUDE_LANGS=CJK` | ~44,000 | ~432 MB |
+| Default (CJK scripts left out) | ~44,000 | ~432 MB |
+| `EXCLUDE_LANGS=""` (everything) | ~258,000 | ~526 MB |
 | English only, for comparison | ~1,300 | ~87 MB |
 
 Every look-up in that dictionary still pays for the chunk of entries sharing the word's first two letters, which is bigger when dozens of languages share an alphabet. To trade coverage for speed, also exclude languages you never read, e.g. `EXCLUDE_LANGS="CJK,Latin,Old English"`, or use the English dictionary as your default (`--make-default`) and switch to the all-languages one only for foreign words.
@@ -83,7 +83,7 @@ Build, as environment variables:
 | Variable | Effect |
 |---|---|
 | `EN_ONLY=1` | English dictionary only (much faster to pack) |
-| `EXCLUDE_LANGS="CJK"` | Leave out every word written in Chinese, Japanese or Korean characters: much faster lookups. Language names work too, e.g. `"CJK,Latin"`. |
+| `EXCLUDE_LANGS="..."` | What to leave out of the all-languages dictionary. Default `CJK`: every word written in Chinese, Japanese or Korean characters. `""` keeps everything; language names can be added, e.g. `"CJK,Latin"`. |
 | `WORKERS=N` | Parallel workers (default: all cores but one) |
 | `KEEP_FORM_OF=1` | Keep pure inflection entries ("ran: past of run"). Bigger, rarely needed. |
 | `OFFLINE=1` | Don't touch the network; reuse what's already downloaded |
