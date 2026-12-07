@@ -9,7 +9,7 @@ You get two dictionaries:
 | File | What's in it | Entries | Size |
 |---|---|---|---|
 | `dicthtml-en.zip` | English | ~810,000 | ~90 MB |
-| `dicthtml-en-en.zip` | Every language Wiktionary covers (5,000+), each entry labelled, e.g. "French · noun" | ~4.4 million | ~530 MB |
+| `dicthtml-en-en.zip` | Every language Wiktionary covers (5,000+), each entry labelled, e.g. "French · noun" | ~4.0 million without CJK scripts (~4.4 million with) | ~430 MB (~530 MB) |
 
 Each entry has the part of speech, pronunciation (IPA), numbered senses with up to two examples, and a short etymology. Inflected forms point back to their base word, so tapping "ran" finds "run" and "était" finds "être".
 
@@ -35,10 +35,12 @@ flowchart LR
 
 ```bash
 git clone https://github.com/wolfgangrumpf/kobo-wiktionary-dict.git
-bash kobo-wiktionary-dict/build_kobo_dicts.sh
+EXCLUDE_LANGS=CJK bash kobo-wiktionary-dict/build_kobo_dicts.sh
 # plug in the Kobo and tap Connect, then:
 bash kobo-wiktionary-dict/install_to_kobo.sh --make-default
 ```
+
+`EXCLUDE_LANGS=CJK` leaves out words written in Chinese, Japanese or Korean characters, which makes lookups in the all-languages dictionary faster (see [Lookup speed](#lookup-speed)). Drop it if you read those languages.
 
 Eject the Kobo, restart it, and look up a word.
 
@@ -59,6 +61,20 @@ The all-languages dictionary is always installed as an extra one. Pick it in the
 ## Several Kobos
 
 Build once, then plug in each Kobo in turn and run the installer. Backups are kept separately for each device, so every Kobo can be restored to its own original.
+
+## Lookup speed
+
+On a Kobo Libra Colour, the English dictionary answers about as fast as Kobo's own. The all-languages dictionary is slower: up to about 4 seconds with everything in, and somewhat faster with `EXCLUDE_LANGS=CJK`. The Kobo shows no spinner while it works, so give it a moment before assuming it froze.
+
+Why: Kobo dictionaries are split into files named after each word's first two characters. Alphabets make a few hundred combinations each, but Chinese, Japanese and Korean make one for nearly every word.
+
+| All-languages build | Internal files | Size |
+|---|---|---|
+| Everything | ~258,000 | ~526 MB |
+| `EXCLUDE_LANGS=CJK` | ~44,000 | ~432 MB |
+| English only, for comparison | ~1,300 | ~87 MB |
+
+Every look-up in that dictionary still pays for the chunk of entries sharing the word's first two letters, which is bigger when dozens of languages share an alphabet. To trade coverage for speed, also exclude languages you never read, e.g. `EXCLUDE_LANGS="CJK,Latin,Old English"`, or use the English dictionary as your default (`--make-default`) and switch to the all-languages one only for foreign words.
 
 ## Options
 
@@ -97,7 +113,7 @@ Logs go to `~/kobo-dict-work/logs/`. Each script has a "debug map" at the top th
 
 - **Kobo not found:** tap Connect on the Kobo, or set `KOBO_MOUNT`.
 - **dictgen complains about a word:** a Wiktionary headword broke one of dictgen's rules (quotes, slashes and so on). The converter filters the known cases. Open an issue with the word and I'll add it.
-- **Slow lookups in the all-languages dictionary:** Kobo dictionaries are split into files named after each word's first two characters. Alphabets make a few hundred combinations, but Chinese, Japanese and Korean make one for nearly every word: about 220,000 of the all-languages dictionary's 260,000 files. If you don't need them, build with `EXCLUDE_LANGS="CJK"`.
+- **Slow lookups:** see [Lookup speed](#lookup-speed).
 
 ## Credits and licences
 
