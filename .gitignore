@@ -1,0 +1,9 @@
+# build outputs never belong in the repo (large, and CC BY-SA content)
+*.zip
+*.df
+*.jsonl
+*.jsonl.gz
+*.log
+__pycache__/
+*.pyc
+kobo-dict-work/
